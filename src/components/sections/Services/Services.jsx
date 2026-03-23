@@ -1,160 +1,140 @@
-// src/components/sections/Services/Services.jsx
 import { motion } from 'framer-motion';
-import { Camera, Video, Palette, Star, Heart, Clock, Users, Sparkles } from 'lucide-react';
-import ServiceCard from './ServiceCard';
-import AnimatedText from '../../ui/AnimatedText';
+import { useInView } from 'react-intersection-observer';
+import { Check } from 'lucide-react';
+
+const PACKAGES = [
+  {
+    icon: '◈',
+    name: 'Portrait Session',
+    price: '$1,200',
+    dur: '2–3 Hours',
+    features: ['50+ edited photos', 'Private gallery', 'Print rights', 'Professional retouching', 'Location scouting'],
+    featured: false,
+  },
+  {
+    icon: '◆',
+    name: 'Wedding Coverage',
+    price: '$4,500',
+    dur: 'Full Day',
+    features: ['10+ hours coverage', 'Two photographers', '500+ edited photos', 'Premium leather album', 'Engagement session'],
+    featured: true,
+    popular: 'Most Popular',
+  },
+  {
+    icon: '◉',
+    name: 'Commercial',
+    price: '$2,800',
+    dur: '4–6 Hours',
+    features: ['Concept development', 'Studio or on-location', 'Brand assets package', 'Commercial rights', 'Fast turnaround'],
+    featured: false,
+  },
+  {
+    icon: '✦',
+    name: 'Premium Package',
+    price: '$6,500',
+    dur: 'Flexible',
+    features: ['All-day coverage', 'Cinematic video highlight', 'Drone photography', 'Premium album', 'Priority delivery'],
+    featured: false,
+  },
+];
 
 const Services = () => {
-  const services = [
-    {
-      id: 1,
-      icon: <Camera size={32} />,
-      title: 'Portrait Photography',
-      price: '$1,200',
-      duration: '2-3 hours',
-      features: [
-        '2-hour professional session',
-        '50+ high-resolution edited photos',
-        'Private online gallery',
-        'Print release & rights',
-        'Professional retouching',
-        'Location scouting'
-      ],
-      description: 'Professional portrait sessions that capture your unique personality and style. Perfect for personal branding, family portraits, or creative editorial work.',
-      popular: false,
-      color: 'from-gold/20 to-transparent'
-    },
-    {
-      id: 2,
-      icon: <Heart size={32} />,
-      title: 'Wedding Coverage',
-      price: '$4,500',
-      duration: 'Full day',
-      features: [
-        '10+ hours of coverage',
-        'Two professional photographers',
-        '500+ edited photos',
-        'Premium leather album',
-        'Same-day previews',
-        'Engagement session included'
-      ],
-      description: 'Complete wedding day coverage with cinematic storytelling. Every moment, from preparation to reception, captured beautifully.',
-      popular: true,
-      color: 'from-gold/30 to-transparent'
-    },
-    {
-      id: 3,
-      icon: <Video size={32} />,
-      title: 'Commercial Shoot',
-      price: '$2,800',
-      duration: '4-6 hours',
-      features: [
-        'Concept development',
-        'Studio or on-location',
-        'Product photography',
-        'Brand assets package',
-        'Commercial rights',
-        'Fast turnaround'
-      ],
-      description: 'Professional commercial photography for brands, products, and businesses. Elevate your brand with stunning visuals.',
-      popular: false,
-      color: 'from-gold/20 to-transparent'
-    },
-    {
-      id: 4,
-      icon: <Sparkles size={32} />,
-      title: 'Premium Package',
-      price: '$6,500',
-      duration: 'Flexible',
-      features: [
-        'All-day coverage',
-        'Cinematic video highlight',
-        'Premium prints & album',
-        'Drone photography',
-        'Same-day edits',
-        'Priority delivery'
-      ],
-      description: 'The ultimate experience combining photography and videography. Perfect for luxury weddings and exclusive events.',
-      popular: false,
-      color: 'from-gold/25 to-transparent'
-    }
-  ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
+  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
 
   return (
-    <section id="services" className="section-padding relative overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 bg-gradient-radial from-gold/5 via-transparent to-transparent" />
-      <div className="absolute top-1/2 left-1/2 w-[500px] h-[500px] bg-gold/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-      
-      <div className="max-w-7xl mx-auto relative z-10">
+    <section id="services" className="bg-[#1c1c1c] py-32 px-6 md:px-16 lg:px-24">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
         <motion.div
+          ref={ref}
           initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7 }}
           className="text-center mb-16"
         >
-          <span className="text-gold font-semibold tracking-wider uppercase text-sm mb-4 inline-block">
-            Investment
-          </span>
-          
-          <AnimatedText
-            text="Premium Services"
-            type="word"
-            className="text-4xl md:text-5xl font-display font-bold mb-6"
-          />
-          
-          <p className="text-gray-400 max-w-2xl mx-auto text-lg">
-            Choose from our carefully curated packages, each designed to provide
-            exceptional value and unforgettable experiences
+          <span className="text-[10px] tracking-[0.5em] uppercase text-amber-400 block mb-4">Investment</span>
+          <h2 className="text-5xl md:text-6xl font-light text-white" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+            Premium <em className="text-amber-300 not-italic">Packages</em>
+          </h2>
+          <p className="text-sm text-white/40 max-w-lg mx-auto mt-4 font-light">
+            Carefully curated experiences designed to deliver unforgettable visual narratives
           </p>
         </motion.div>
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="grid md:grid-cols-2 lg:grid-cols-4 gap-8"
-        >
-          {services.map((service, index) => (
-            <ServiceCard key={service.id} service={service} index={index} />
-          ))}
-        </motion.div>
-
-        {/* Additional Services Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mt-16 p-8 glass-morphism rounded-3xl"
-        >
-          <div className="flex flex-wrap justify-between items-center gap-6">
-            <div className="flex items-center gap-4">
-              <Clock className="text-gold" size={32} />
-              <div>
-                <h3 className="text-xl font-semibold mb-1">Custom Packages Available</h3>
-                <p className="text-gray-400">Tailored to your specific needs and budget</p>
-              </div>
-            </div>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-8 py-3 bg-gradient-gold text-black font-semibold rounded-full"
-              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+        {/* Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-amber-400/10">
+          {PACKAGES.map((pkg, i) => (
+            <motion.div
+              key={pkg.name}
+              initial={{ opacity: 0, y: 40 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: i * 0.1 }}
+              className={`relative p-10 flex flex-col transition-colors duration-400 group ${
+                pkg.featured
+                  ? 'bg-gradient-to-b from-[#1a1400] to-[#0f0d00] border-t-2 border-amber-500'
+                  : 'bg-[#1c1c1c] hover:bg-[#1a1a1a]'
+              }`}
             >
-              Request Custom Quote
-            </motion.button>
+              {pkg.popular && (
+                <div className="absolute top-0 right-0 bg-amber-500 text-black text-[9px] tracking-widest uppercase px-4 py-1.5 font-medium">
+                  {pkg.popular}
+                </div>
+              )}
+
+              <div className="text-2xl text-amber-400 mb-7">{pkg.icon}</div>
+              <h3 className="text-2xl font-light text-white mb-2" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+                {pkg.name}
+              </h3>
+              <div className="text-4xl font-light text-amber-300 mb-1" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+                {pkg.price}
+                <span className="text-sm text-white/30 font-light ml-1">/ session</span>
+              </div>
+              <div className="text-[10px] tracking-widest uppercase text-white/30 mb-8">{pkg.dur}</div>
+
+              <ul className="flex-1 space-y-2.5 mb-9">
+                {pkg.features.map(f => (
+                  <li key={f} className="flex items-center gap-3 text-xs text-white/55 font-light">
+                    <Check size={12} className="text-amber-500 flex-shrink-0" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                className={`w-full py-3.5 text-xs tracking-[0.2em] uppercase transition-all duration-300 ${
+                  pkg.featured
+                    ? 'bg-amber-500 text-black hover:bg-amber-400'
+                    : 'border border-amber-400/30 text-amber-400 hover:bg-amber-400 hover:text-black'
+                }`}
+              >
+                Book This Package
+              </button>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Custom Quote Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.5 }}
+          className="mt-px p-8 bg-[#111] flex flex-wrap items-center justify-between gap-6 border-t border-amber-400/10"
+        >
+          <div>
+            <p className="text-white text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+              Need something custom?
+            </p>
+            <p className="text-white/40 text-xs mt-1 font-light tracking-wide">
+              Every story is unique — let's build the perfect package for yours.
+            </p>
           </div>
+          <button
+            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-10 py-3.5 bg-amber-500 text-black text-xs tracking-[0.2em] uppercase hover:bg-amber-400 transition-all duration-300"
+          >
+            Request Custom Quote
+          </button>
         </motion.div>
       </div>
     </section>

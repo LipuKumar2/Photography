@@ -1,94 +1,51 @@
-// src/App.jsx
-import { useEffect, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-
-// Layout components
-import { Header, Footer, CustomCursor } from './components/layout';
-
-// UI components
-import { ScrollToTop, FloatingButton, Loader } from './components/ui';
-
-// Contexts
-import { ThemeProvider, CursorProvider } from './contexts';
-
-// Styles
+import Header from './components/layout/Header/Header';
+import Footer from './components/layout/Footer/Footer';
+import { CustomCursor, ScrollToTop, FloatingBookBtn } from './components/ui/UIExtras';
 import './styles/globals.css';
-import './App.css';
 
-// Lazy load pages — matches your src/pages/* folder structure
-const Home     = lazy(() => import('./pages/Home'));
-const Gallery  = lazy(() => import('./pages/Gallery'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
+const Home = lazy(() => import('./pages/Home/Home'));
+const Gallery = lazy(() => import('./pages/Gallery/Gallery'));
+const AboutPage = lazy(() => import('./pages/AboutPage/AboutPage'));
 
-// Loading fallback
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-black">
-    <Loader />
+const Loader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a]">
+    <div className="flex flex-col items-center gap-4">
+      <div className="w-10 h-10 border-2 border-amber-400/30 border-t-amber-400 rounded-full animate-spin" />
+      <p className="text-[10px] tracking-[0.4em] uppercase text-amber-400/60">Loading</p>
+    </div>
   </div>
 );
 
-// Scroll to top on route change
-const ScrollToTopWrapper = ({ children }) => {
-  const location = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location.pathname]);
-
-  return children;
-};
-
-// Main content — uses useLocation so must live inside <Router>
-const AppContent = () => {
-  const location = useLocation();
-
-  return (
-    <>
-      <CustomCursor />
-      <Header />
-
-      <main>
-        <AnimatePresence mode="wait">
-          <Suspense fallback={<PageLoader />}>
-            <Routes location={location} key={location.pathname}>
-              <Route path="/"       element={<Home />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/about"  element={<AboutPage />} />
-            </Routes>
-          </Suspense>
-        </AnimatePresence>
-      </main>
-
-      <Footer />
-      <ScrollToTop />
-      <FloatingButton />
-    </>
-  );
-};
-
-// Root component
 function App() {
   return (
     <Router>
-      <ThemeProvider>
-        <CursorProvider>
-          <div className="relative min-h-screen bg-black text-white overflow-x-hidden">
+      <div className="relative min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden cursor-none">
+        {/* Custom cursor — hidden on touch devices */}
+        <div className="hidden lg:block">
+          <CustomCursor />
+        </div>
 
-            {/* Grain texture overlay */}
-            <div className="fixed inset-0 bg-noise opacity-5 pointer-events-none z-0" />
+        <Header />
 
-            {/* Radial gold glow overlay */}
-            <div className="fixed inset-0 bg-gradient-radial from-gold/5 via-transparent to-transparent pointer-events-none z-0" />
+        <main>
+          <Suspense fallback={<Loader />}>
+            <AnimatePresence mode="wait">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/about" element={<AboutPage />} />
+              </Routes>
+            </AnimatePresence>
+          </Suspense>
+        </main>
 
-            {/* App content */}
-            <ScrollToTopWrapper>
-              <AppContent />
-            </ScrollToTopWrapper>
-
-          </div>
-        </CursorProvider>
-      </ThemeProvider>
+        <Footer />
+        <ScrollToTop />
+        <FloatingBookBtn />
+      </div>
     </Router>
   );
 }

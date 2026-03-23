@@ -1,87 +1,25 @@
 {
   "name": "abhilash-photography",
   "version": "1.0.0",
-  "description": "Premium cinematic photography portfolio website",
   "type": "module",
-  "author": "Abhilash Photography",
-  "license": "MIT",
-  "private": true,
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "format": "prettier --write \"src/**/*.{js,jsx,json,css,md}\"",
-    "optimize-images": "imagemin src/assets/images/* --out-dir=public/images",
-    "generate-icons": "svgr src/assets/icons --out-dir=src/components/icons",
-    "copy-fonts": "cp -R src/assets/fonts public/fonts",
-    "analyze": "source-map-explorer 'dist/assets/*.js'",
-    "deploy": "npm run build && npm run copy-fonts && npm run optimize-images",
-    "precommit": "lint-staged",
-    "prepare": "husky install"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "framer-motion": "^10.16.4",
-    "lucide-react": "^0.309.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-intersection-observer": "^9.5.2",
-    "react-router-dom": "^6.20.0"
+    "framer-motion": "^10.16.4",
+    "lucide-react": "^0.309.0",
+    "react-router-dom": "^6.20.0",
+    "react-intersection-observer": "^9.5.2"
   },
   "devDependencies": {
-    "@types/react": "^18.2.43",
-    "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.2.0",
     "autoprefixer": "^10.4.16",
-    "eslint": "^8.55.0",
-    "eslint-plugin-react": "^7.33.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.5",
-    "husky": "^8.0.3",
-    "imagemin-cli": "^6.0.0",
-    "lint-staged": "^15.2.0",
     "postcss": "^8.4.31",
-    "prettier": "^3.1.0",
-    "source-map-explorer": "^2.5.3",
     "tailwindcss": "^3.3.5",
-    "vite": "^8.0.1",
-    "vite-plugin-svgr": "^4.2.0"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "lint-staged": {
-    "*.{js,jsx}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{json,css,md}": [
-      "prettier --write"
-    ]
-  },
-  "engines": {
-    "node": ">=18.0.0",
-    "npm": ">=9.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/abhilash/abhilash-photography.git"
-  },
-  "keywords": [
-    "photography",
-    "portfolio",
-    "cinematic",
-    "react",
-    "tailwind",
-    "framer-motion"
-  ]
+    "vite": "^5.0.0"
+  }
 }

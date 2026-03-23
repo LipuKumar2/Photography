@@ -1,232 +1,137 @@
-// src/components/sections/Hero/Hero.jsx
-import { useState, useEffect, useRef } from 'react';
-import { motion, useAnimation, useInView } from 'framer-motion';
-import { ChevronDown, Play, Pause, Volume2, VolumeX } from 'lucide-react';
-import AnimatedText from '../../ui/AnimatedText';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+
+const slides = [
+  {
+    url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1800&q=80',
+    title: 'Golden Hour Romance',
+    sub: 'Where moments become eternal',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1800&q=80',
+    title: 'Cinematic Stories',
+    sub: 'Every frame, intentional',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1511285605577-4d62fb50d2f7?auto=format&fit=crop&w=1800&q=80',
+    title: 'Emotional Portraits',
+    sub: 'Capturing the essence of you',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1800&q=80',
+    title: 'Timeless Moments',
+    sub: 'Award-winning photography worldwide',
+  },
+];
 
 const Hero = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
-  const [showVideo, setShowVideo] = useState(false);
-  const videoRef = useRef(null);
-  const controls = useAnimation();
-  const ref = useRef(null);
-  const isInView = useInView(ref);
-
-  const slides = [
-    {
-      type: 'image',
-      url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=2000',
-      title: 'Cinematic Stories',
-      subtitle: 'Where moments become timeless'
-    },
-    {
-      type: 'image',
-      url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=2000',
-      title: 'Emotional Portraits',
-      subtitle: 'Capturing the essence of you'
-    },
-    {
-      type: 'image',
-      url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000',
-      title: 'Wedding Magic',
-      subtitle: 'Your love story, beautifully told'
-    }
-  ];
+  const [current, setCurrent] = useState(0);
 
   useEffect(() => {
-    let interval;
-    if (isPlaying) {
-      interval = setInterval(() => {
-        setCurrentSlide((prev) => (prev + 1) % slides.length);
-      }, 5000);
-    }
-    return () => clearInterval(interval);
-  }, [isPlaying, slides.length]);
-
-  useEffect(() => {
-    controls.start({
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, delay: 0.5 }
-    });
-  }, [controls, currentSlide]);
-
-  const togglePlay = () => setIsPlaying(!isPlaying);
-  const toggleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
-  };
+    const timer = setInterval(() => {
+      setCurrent(prev => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   const scrollToNext = () => {
-    const nextSection = document.getElementById('about');
-    if (nextSection) {
-      nextSection.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section id="home" className="relative h-screen overflow-hidden">
-      {/* Background Slideshow */}
-      <div className="absolute inset-0">
-        {slides.map((slide, index) => (
+    <section id="home" className="relative h-screen overflow-hidden flex items-center justify-center">
+      {/* Background Slides */}
+      <div className="absolute inset-0 z-0">
+        <AnimatePresence mode="sync">
           <motion.div
-            key={index}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: currentSlide === index ? 1 : 0 }}
-            transition={{ duration: 1.5 }}
-            className="absolute inset-0"
-          >
-            {slide.type === 'video' ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                loop
-                muted={isMuted}
-                playsInline
-                className="w-full h-full object-cover"
-              >
-                <source src={slide.url} type="video/mp4" />
-              </video>
-            ) : (
-              <div
-                className="w-full h-full bg-cover bg-center transform scale-110"
-                style={{
-                  backgroundImage: `url(${slide.url})`,
-                  transform: `scale(${currentSlide === index ? 1.1 : 1})`,
-                  transition: 'transform 8s ease-out'
-                }}
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80" />
-          </motion.div>
-        ))}
+            key={current}
+            initial={{ opacity: 0, scale: 1.08 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.8, ease: 'easeInOut' }}
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${slides[current].url})` }}
+          />
+        </AnimatePresence>
+        {/* Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/80" />
       </div>
 
-      {/* Video Control Buttons */}
-      {showVideo && (
-        <div className="absolute bottom-24 left-6 z-20 flex gap-3">
-          <button
-            onClick={togglePlay}
-            className="glass-morphism p-2 rounded-full hover:bg-white/20 transition-colors"
-          >
-            {isPlaying ? <Pause size={20} /> : <Play size={20} />}
-          </button>
-          <button
-            onClick={toggleMute}
-            className="glass-morphism p-2 rounded-full hover:bg-white/20 transition-colors"
-          >
-            {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-          </button>
-        </div>
-      )}
-
-      {/* Hero Content */}
-      <div className="relative h-full flex items-center justify-center">
-        <motion.div
-          ref={ref}
-          animate={controls}
-          className="text-center px-6 max-w-6xl mx-auto"
+      {/* Content */}
+      <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.8 }}
+          className="text-xs tracking-[0.5em] uppercase text-amber-400 mb-8 font-light"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mb-6"
-          >
-            <span className="text-gold text-sm md:text-base tracking-[0.3em] uppercase font-light">
-              Abhilash Photography
-            </span>
-          </motion.div>
+          Abhilash Photography — Est. 2014
+        </motion.p>
 
-          <AnimatedText
-            text="Capturing Life's"
-            type="word"
-            animation="fadeUp"
-            className="text-5xl md:text-7xl lg:text-8xl font-display font-bold mb-4"
-          />
-          
-          <AnimatedText
-            text="Most Beautiful Moments"
-            type="word"
-            animation="fadeUp"
-            delay={0.3}
-            className="text-5xl md:text-7xl lg:text-8xl font-display font-bold mb-8 gradient-text"
-          />
+        <motion.h1
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.9 }}
+          className="font-display text-6xl md:text-8xl lg:text-9xl font-light leading-none mb-8"
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        >
+          Where Moments
+          <br />
+          <em className="text-amber-300 not-italic font-light">Become</em> Eternal
+        </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8, duration: 1 }}
-            className="text-lg md:text-xl text-gray-300 mb-12 max-w-2xl mx-auto font-light leading-relaxed"
-          >
-            {slides[currentSlide].subtitle}
-          </motion.p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.7, duration: 0.8 }}
+          className="text-sm tracking-widest text-white/60 mb-14 font-light uppercase"
+        >
+          Award-winning cinematic photography · Worldwide coverage
+        </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1 }}
-            className="flex flex-col sm:flex-row gap-6 justify-center"
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.9, duration: 0.8 }}
+          className="flex gap-5 justify-center flex-wrap"
+        >
+          <button
+            onClick={() => document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-11 py-4 bg-amber-500 text-black text-xs tracking-[0.25em] uppercase font-medium hover:bg-amber-400 transition-all duration-300 hover:-translate-y-0.5"
           >
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="group relative px-8 py-4 bg-gradient-gold text-black font-semibold rounded-full overflow-hidden shadow-xl shadow-gold/30"
-              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              <span className="relative z-10">Book a Session</span>
-              <motion.div
-                className="absolute inset-0 bg-white"
-                initial={{ x: '-100%' }}
-                whileHover={{ x: 0 }}
-                transition={{ duration: 0.3 }}
-              />
-            </motion.button>
-            
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-8 py-4 glass-morphism rounded-full hover:bg-white/10 transition-all duration-300 flex items-center justify-center gap-2 group"
-              onClick={() => setShowVideo(!showVideo)}
-            >
-              <Play size={20} className="group-hover:scale-110 transition-transform" />
-              <span>View Showreel</span>
-            </motion.button>
-          </motion.div>
+            View Portfolio
+          </button>
+          <button
+            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-11 py-4 bg-transparent border border-white/30 text-white text-xs tracking-[0.25em] uppercase font-light hover:border-amber-400 hover:text-amber-400 transition-all duration-300 hover:-translate-y-0.5"
+          >
+            Book a Session
+          </button>
         </motion.div>
       </div>
 
-      {/* Scroll Indicator */}
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 2 }}
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2 cursor-pointer z-20"
-        onClick={scrollToNext}
-      >
-        <div className="flex flex-col items-center gap-2">
-          <span className="text-xs text-gray-400 uppercase tracking-wider">Scroll</span>
-          <ChevronDown className="text-gold" size={24} />
-        </div>
-      </motion.div>
-
-      {/* Slide Indicators */}
-      <div className="absolute bottom-8 right-8 z-20 flex gap-2">
-        {slides.map((_, index) => (
+      {/* Slide Dots */}
+      <div className="absolute bottom-12 right-14 z-10 flex gap-2">
+        {slides.map((_, i) => (
           <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            className={`transition-all duration-300 ${
-              currentSlide === index
-                ? 'w-8 h-1.5 bg-gold'
-                : 'w-4 h-1.5 bg-white/50 hover:bg-white/80'
-            } rounded-full`}
+            key={i}
+            onClick={() => setCurrent(i)}
+            className={`h-0.5 transition-all duration-500 ${i === current ? 'w-10 bg-amber-400' : 'w-5 bg-white/30'}`}
           />
         ))}
       </div>
+
+      {/* Scroll indicator */}
+      <motion.div
+        animate={{ y: [0, 10, 0] }}
+        transition={{ repeat: Infinity, duration: 2 }}
+        onClick={scrollToNext}
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 cursor-pointer"
+      >
+        <span className="text-[10px] tracking-[0.3em] uppercase text-white/40">Scroll</span>
+        <ChevronDown size={18} className="text-amber-400" />
+      </motion.div>
     </section>
   );
 };

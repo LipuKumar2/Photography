@@ -1,192 +1,114 @@
-// src/components/sections/Testimonials/Testimonials.jsx
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Star, Quote } from 'lucide-react';
-import AnimatedText from '../../ui/AnimatedText';
+import { useInView } from 'react-intersection-observer';
+
+const TESTIMONIALS = [
+  {
+    name: 'Sarah & Michael',
+    role: 'Wedding Couple',
+    img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=100&q=80',
+    text: 'Abhilash captured our wedding day perfectly. Every photo tells an entire story — the laughter, the tears, the quiet glances. We relive that day every time we open our album.',
+  },
+  {
+    name: 'Emma Williams',
+    role: 'Portrait Client',
+    img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
+    text: 'The most talented photographer I have ever worked with. His ability to capture authentic emotion is unparalleled. The portraits he created are absolutely breathtaking.',
+  },
+  {
+    name: 'Michael Chen',
+    role: 'Creative Director',
+    img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
+    text: 'Our brand campaign exceeded every expectation. Abhilash brought a cinematic vision that elevated our project beyond what we imagined possible. Truly exceptional work.',
+  },
+  {
+    name: 'David Rodriguez',
+    role: 'Event Planner',
+    img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80',
+    text: 'I have worked with countless photographers across my career. Abhilash stands in a category of his own — professional, creative, emotionally intelligent. A true artist.',
+  },
+];
 
 const Testimonials = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState(0);
-
-  const testimonials = [
-    {
-      id: 1,
-      name: 'Sarah Johnson',
-      role: 'Bride',
-      image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200',
-      text: 'Abhilash captured our wedding day perfectly. The photos are breathtaking, and he made us feel so comfortable throughout. Every time we look at them, we relive the magic of that day. Highly recommend!',
-      rating: 5,
-      event: 'Wedding Photography'
-    },
-    {
-      id: 2,
-      name: 'Michael Chen',
-      role: 'Creative Director',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200',
-      text: 'Working with Abhilash for our brand campaign was incredible. His attention to detail and creative vision elevated our project beyond expectations. Professional, punctual, and truly talented.',
-      rating: 5,
-      event: 'Commercial Shoot'
-    },
-    {
-      id: 3,
-      name: 'Emma Williams',
-      role: 'Model',
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200',
-      text: 'The best photographer I\'ve ever worked with! Abhilash has an amazing ability to capture natural emotions. The portraits he took are stunning, and the whole experience was enjoyable.',
-      rating: 5,
-      event: 'Portrait Session'
-    },
-    {
-      id: 4,
-      name: 'David Rodriguez',
-      role: 'Event Planner',
-      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200',
-      text: 'As an event planner, I\'ve worked with many photographers. Abhilash stands out for his professionalism, creativity, and ability to capture the essence of every moment. A true artist.',
-      rating: 5,
-      event: 'Corporate Event'
-    }
-  ];
+  const [current, setCurrent] = useState(0);
+  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.15 });
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      handleNext();
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [currentIndex]);
-
-  const handleNext = () => {
-    setDirection(1);
-    setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-  };
-
-  const handlePrev = () => {
-    setDirection(-1);
-    setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
-
-  const slideVariants = {
-    enter: (direction) => ({
-      x: direction > 0 ? 300 : -300,
-      opacity: 0
-    }),
-    center: {
-      x: 0,
-      opacity: 1
-    },
-    exit: (direction) => ({
-      x: direction < 0 ? 300 : -300,
-      opacity: 0
-    })
-  };
+    const t = setInterval(() => setCurrent(p => (p + 1) % TESTIMONIALS.length), 6000);
+    return () => clearInterval(t);
+  }, []);
 
   return (
-    <section id="testimonials" className="section-padding relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-radial from-gold/5 via-transparent to-transparent" />
-      
-      <div className="max-w-6xl mx-auto relative z-10">
+    <section id="testimonials" className="bg-[#0a0a0a] py-32 px-6 relative overflow-hidden">
+      {/* Ambient glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-amber-400/[0.03] rounded-full blur-3xl pointer-events-none" />
+
+      <div ref={ref} className="max-w-3xl mx-auto text-center relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7 }}
         >
-          <span className="text-gold font-semibold tracking-wider uppercase text-sm mb-4 inline-block">
-            Testimonials
-          </span>
-          
-          <AnimatedText
-            text="Client Stories"
-            type="word"
-            className="text-4xl md:text-5xl font-display font-bold mb-6"
-          />
-          
-          <p className="text-gray-400 max-w-2xl mx-auto text-lg">
-            Don't just take our word for it - hear what our clients have to say
-            about their experience working with us
-          </p>
+          <span className="text-[10px] tracking-[0.5em] uppercase text-amber-400 block mb-4">Client Stories</span>
+          <h2 className="text-5xl md:text-6xl font-light text-white mb-16" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+            What They <em className="text-amber-300 not-italic">Say</em>
+          </h2>
         </motion.div>
 
-        <div className="relative">
-          <AnimatePresence custom={direction} mode="wait">
-            <motion.div
-              key={currentIndex}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.5 }}
-              className="glass-morphism rounded-3xl p-8 md:p-12"
-            >
-              <div className="flex flex-col items-center text-center">
-                {/* Quote Icon */}
-                <Quote className="text-gold mb-6" size={48} />
-                
-                {/* Testimonial Text */}
-                <p className="text-xl md:text-2xl text-gray-200 mb-8 leading-relaxed max-w-3xl">
-                  "{testimonials[currentIndex].text}"
-                </p>
-                
-                {/* Rating */}
-                <div className="flex gap-1 mb-6">
-                  {[...Array(testimonials[currentIndex].rating)].map((_, i) => (
-                    <Star key={i} size={20} className="fill-gold text-gold" />
-                  ))}
-                </div>
-                
-                {/* Client Info */}
-                <div className="flex flex-col items-center">
-                  <div className="relative mb-4">
-                    <img
-                      src={testimonials[currentIndex].image}
-                      alt={testimonials[currentIndex].name}
-                      className="w-20 h-20 rounded-full object-cover border-2 border-gold"
-                    />
-                    <div className="absolute -bottom-1 -right-1 bg-gold rounded-full p-1">
-                      <Star size={12} className="fill-black text-black" />
-                    </div>
-                  </div>
-                  <h4 className="text-xl font-semibold mb-1">{testimonials[currentIndex].name}</h4>
-                  <p className="text-gold text-sm mb-2">{testimonials[currentIndex].role}</p>
-                  <p className="text-gray-500 text-xs uppercase tracking-wider">
-                    {testimonials[currentIndex].event}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Navigation Buttons */}
-          <button
-            onClick={handlePrev}
-            className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-4 lg:-translate-x-12 glass-morphism p-3 rounded-full hover:bg-white/20 transition-all"
-          >
-            <ChevronLeft size={24} />
-          </button>
-          
-          <button
-            onClick={handleNext}
-            className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-4 lg:translate-x-12 glass-morphism p-3 rounded-full hover:bg-white/20 transition-all"
-          >
-            <ChevronRight size={24} />
-          </button>
+        {/* Quote */}
+        <div
+          className="text-7xl font-serif text-amber-400/25 leading-none mb-8 select-none"
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        >
+          "
         </div>
 
-        {/* Dots Indicator */}
-        <div className="flex justify-center gap-3 mt-8">
-          {testimonials.map((_, index) => (
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={current}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.5 }}
+            className="text-xl md:text-2xl font-light italic text-white/80 leading-relaxed mb-12 min-h-[120px]"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            {TESTIMONIALS[current].text}
+          </motion.p>
+        </AnimatePresence>
+
+        {/* Stars */}
+        <div className="text-amber-400 tracking-[0.35em] text-xs mb-8">★ ★ ★ ★ ★</div>
+
+        {/* Author */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`author-${current}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex items-center justify-center gap-4"
+          >
+            <img
+              src={TESTIMONIALS[current].img}
+              alt={TESTIMONIALS[current].name}
+              className="w-12 h-12 rounded-full object-cover border-2 border-amber-500"
+            />
+            <div className="text-left">
+              <p className="text-white text-sm font-medium tracking-wide">{TESTIMONIALS[current].name}</p>
+              <p className="text-amber-400 text-[10px] tracking-[0.2em] uppercase mt-0.5">{TESTIMONIALS[current].role}</p>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Dots */}
+        <div className="flex justify-center gap-2 mt-12">
+          {TESTIMONIALS.map((_, i) => (
             <button
-              key={index}
-              onClick={() => {
-                setDirection(index > currentIndex ? 1 : -1);
-                setCurrentIndex(index);
-              }}
-              className={`transition-all duration-300 ${
-                index === currentIndex
-                  ? 'w-8 h-2 bg-gold rounded-full'
-                  : 'w-2 h-2 bg-gray-600 rounded-full hover:bg-gray-400'
-              }`}
+              key={i}
+              onClick={() => setCurrent(i)}
+              className={`h-0.5 transition-all duration-400 ${i === current ? 'w-11 bg-amber-400' : 'w-6 bg-white/20'}`}
             />
           ))}
         </div>
